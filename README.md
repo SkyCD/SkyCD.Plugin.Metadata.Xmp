@@ -8,7 +8,7 @@ Open **Options → Plugins → Browse** in SkyCD 3. Search for **XMP Sidecar Met
 
 ## Supported formats
 
-- [Adobe XMP sidecar (`.xmp`)](https://developer.adobe.com/xmp/docs/XMPSpecifications/)
+- [Adobe XMP sidecar (`.xmp`)](https://developer.adobe.com/xmp/docs/xmp-specifications/)
 
 ## Run the tests
 
