@@ -19,3 +19,11 @@ With the .NET 10 SDK and read access to the SkyCD GitHub Packages NuGet source, 
 ## License
 
 [MIT](LICENSE). Bundled dependencies retain their own licenses.
+
+## Use the packet reader from another plugin
+
+Reference the `SkyCD.Plugin.Metadata.Xmp` NuGet package for compilation and exclude
+its runtime assets. Declare `[assembly: RequiredPlugin("SkyCD.Plugin.Xmp")]` so
+SkyCD activates the consumer only when the installed XMP plugin is enabled. Use
+`XmpMetadataReader.TryReadPacket` in the `SkyCD.Plugin.Metadata.Xmp.Parsing`
+namespace to read an embedded packet's keywords, comment and rating.

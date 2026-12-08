@@ -7,9 +7,6 @@
         <!-- license URL, which docs/legal/dependency-license-policy.json maps to BSD-3-Clause. -->
         <PackageReference Include="XmpCore" Version="6.1.10.1"/>
     </ItemGroup>
-    <ItemGroup>
-        <!-- Shared with the image plugin, which reads the same packet out of JPEG, PNG, WebP and TIFF. -->
-    </ItemGroup>
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>disable</ImplicitUsings>
@@ -23,7 +20,7 @@
         <AssemblyMetadata Include="AuthorUrl" Value="https://sourceforge.net/projects/skycd/"/>
     </ItemGroup>
     <PropertyGroup>
-        <Version>0.1.1</Version>
+        <Version>0.1.2</Version>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.Xmp</PackageProjectUrl>

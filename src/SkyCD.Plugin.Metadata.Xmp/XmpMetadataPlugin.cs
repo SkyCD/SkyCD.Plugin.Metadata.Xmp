@@ -6,6 +6,7 @@ using SkyCD.Plugin.MediaMetadata;
 using SkyCD.Plugin.MediaMetadata.Models;
 using SkyCD.Plugin.MediaMetadata.Parsing;
 using SkyCD.Plugin.Metadata.Xmp.Models;
+using SkyCD.Plugin.Metadata.Xmp.Parsing;
 
 namespace SkyCD.Plugin.Metadata.Xmp;
 
