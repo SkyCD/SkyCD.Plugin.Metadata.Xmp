@@ -17,6 +17,7 @@
         <Description>Reads the keywords, description and rating from standalone XMP sidecar files, so a photo's catalog tags travel with the sidecar even when the image formats are read elsewhere.</Description>
     </PropertyGroup>
     <ItemGroup>
+        <InternalsVisibleTo Include="SkyCD.Plugin.Metadata.Xmp.Tests" />
         <AssemblyMetadata Include="AuthorUrl" Value="https://sourceforge.net/projects/skycd/"/>
     </ItemGroup>
     <PropertyGroup>
