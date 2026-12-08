@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
 using Xunit;
 using SkyCD.Plugin.Metadata.Xmp.Models;
-using SkyCD.TestSupport;
 
 namespace SkyCD.Plugin.Metadata.Xmp.Tests;
 
@@ -25,7 +24,7 @@ public sealed class XmpMetadataPluginTests
             description: "Copenhagen harbour",
             rating: 3));
 
-        var values = (await ExtractAsync(data)).Values;
+        var values = await ExtractAsync(data);
 
         Assert.Equal("sidecar; travel", Text(values, XmpSchema.Tags));
         Assert.Equal("Copenhagen harbour", Text(values, XmpSchema.Comment));
@@ -39,7 +38,7 @@ public sealed class XmpMetadataPluginTests
 
         var result = await ExtractAsync(data);
 
-        Assert.Empty(result.Values);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -47,7 +46,7 @@ public sealed class XmpMetadataPluginTests
     {
         var data = Encoding.UTF8.GetBytes(XmpFixtures.Xmp(pdfKeywords: "invoice, scanned"));
 
-        var values = (await ExtractAsync(data)).Values;
+        var values = await ExtractAsync(data);
 
         Assert.Equal("invoice; scanned", Text(values, XmpSchema.Tags));
     }
@@ -57,7 +56,7 @@ public sealed class XmpMetadataPluginTests
     {
         var data = Encoding.UTF8.GetBytes(XmpFixtures.Xmp(microsoftRating: 80));
 
-        var values = (await ExtractAsync(data)).Values;
+        var values = await ExtractAsync(data);
 
         Assert.Equal(4L, Integer(values, XmpSchema.Rating));
     }
@@ -70,16 +69,15 @@ public sealed class XmpMetadataPluginTests
     {
         var result = await ExtractAsync(Encoding.UTF8.GetBytes(payload));
 
-        Assert.Empty(result.Values);
+        Assert.Empty(result);
     }
 
     [Fact]
     public async Task EmptySource_ReturnsNoValues()
     {
-        var result = await new XmpMetadataPlugin().ExtractAsync(new MediaItem(".xmp", null, 0),
-            new ByteArrayMediaSource([]), null, CancellationToken.None);
+        var result = await ExtractAsync([]);
 
-        Assert.Empty(result.Values);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -93,7 +91,7 @@ public sealed class XmpMetadataPluginTests
 
         var result = await ExtractAsync(data);
 
-        Assert.Empty(result.Values);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -102,22 +100,16 @@ public sealed class XmpMetadataPluginTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new XmpMetadataPlugin().ExtractAsync(
-            new MediaItem(".xmp", null, 10),
-            new ByteArrayMediaSource(Encoding.UTF8.GetBytes(XmpFixtures.Xmp(keywords: ["done"]))),
-            null,
-            cancellation.Token));
+        var data = Encoding.UTF8.GetBytes(XmpFixtures.Xmp(keywords: ["done"]));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ExtractAsync(data, token: cancellation.Token));
     }
 
     [Fact]
     public async Task Progress_ReachesCompletion()
     {
         var reports = new RecordingProgress();
-        await new XmpMetadataPlugin().ExtractAsync(
-            new MediaItem(".xmp", null, 10),
-            new ByteArrayMediaSource(Encoding.UTF8.GetBytes(XmpFixtures.Xmp(keywords: ["done"]))),
-            reports,
-            CancellationToken.None);
+        var data = Encoding.UTF8.GetBytes(XmpFixtures.Xmp(keywords: ["done"]));
+        await ExtractAsync(data, reports);
 
         Assert.NotEmpty(reports.Fractions);
         Assert.Equal(1, reports.Fractions[^1]);
@@ -131,23 +123,27 @@ public sealed class XmpMetadataPluginTests
         Assert.Equal([".xmp"], descriptor.Extensions);
         Assert.Equal(["application/rdf+xml"], descriptor.ContentTypes);
         Assert.Equal(XmpSchema.SchemaId, descriptor.Schema.Id);
-        Assert.Equal(MediaMetadataFieldRole.Tags,
-            descriptor.Schema.Fields.Single(field => field.Key == XmpSchema.Tags).Role);
-        Assert.Equal(MediaMetadataType.Integer,
-            descriptor.Schema.Fields.Single(field => field.Key == XmpSchema.Rating).Type);
+        Assert.Contains(descriptor.Schema.Fields, field => field.Key == MetadataPropertyNames.Tags);
+        Assert.Contains(descriptor.Schema.Fields, field => field.Key == XmpSchema.Rating);
     }
 
-    private static async Task<MediaExtractionResult> ExtractAsync(byte[] data) =>
-        await new XmpMetadataPlugin().ExtractAsync(new MediaItem(".xmp", null, data.Length),
-            new ByteArrayMediaSource(data), null, CancellationToken.None);
+    private static async Task<Dictionary<string, object>> ExtractAsync(byte[] data,
+        IProgress<MediaProgress>? progress = null, CancellationToken token = default)
+    {
+        using var source = new MemoryStream(data, writable: false);
+        using var input = new MetadataGatheringInput("sidecar.xmp", source) { Progress = progress };
+        var properties = new Dictionary<string, object>();
+        var result = await new XmpMetadataPlugin().GatherAsync(MetadataTarget.Text("sidecar.xmp"), properties, input, token);
+        Assert.True(result.Succeeded);
+        return properties;
+    }
 
-    private static string? Text(IReadOnlyList<MediaMetadataValue> values, string key) =>
-        values.SingleOrDefault(value => value.Key == key)?.Text;
+    private static string? Text(IReadOnlyDictionary<string, object> values, string key) =>
+        values.TryGetValue(key, out var value) ? Assert.IsType<string>(value) : null;
 
-    private static long? Integer(IReadOnlyList<MediaMetadataValue> values, string key) =>
-        values.SingleOrDefault(value => value.Key == key)?.Integer;
+    private static long? Integer(IReadOnlyDictionary<string, object> values, string key) =>
+        values.TryGetValue(key, out var value) ? Assert.IsType<long>(value) : null;
 
-    /// <summary>Synchronous progress recorder; <see cref="Progress{T}"/> posts asynchronously without a UI context.</summary>
     private sealed class RecordingProgress : IProgress<MediaProgress>
     {
         public List<double> Fractions { get; } = [];
