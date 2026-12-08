@@ -29,7 +29,8 @@ public sealed class XmpMetadataReaderTests
         var data = Encoding.UTF8.GetBytes(packet);
 
         Assert.True(XmpPacketLocator.TryLocate(data, out var located));
-        Assert.True(XmpMetadataReader.TryRead(located, out var metadata));
+        var metadata = Assert.IsType<SkyCD.SDK.Capabilities.Media.XmpPacketMetadata>(
+            new XmpMetadataPlugin().ReadPacket(located));
         Assert.Equal("Sunset", metadata.Comment);
     }
 
@@ -48,17 +49,16 @@ public sealed class XmpMetadataReaderTests
         var data = Encoding.UTF8.GetBytes(packet);
 
         Assert.True(XmpPacketLocator.TryLocate(data, out var located));
-        Assert.True(XmpMetadataReader.TryRead(located, out var metadata));
+        var metadata = Assert.IsType<SkyCD.SDK.Capabilities.Media.XmpPacketMetadata>(
+            new XmpMetadataPlugin().ReadPacket(located));
         Assert.Equal(["bare"], metadata.Keywords);
     }
 
     [Fact]
     public void InvalidXml_YieldsNoMetadata()
     {
-        Assert.False(XmpMetadataReader.TryReadPacket(Encoding.UTF8.GetBytes("<rdf:RDF><broken>"),
-            out var metadata));
-        Assert.Null(metadata.Comment);
-        Assert.Empty(metadata.Keywords);
+        var reader = new XmpMetadataPlugin();
+        Assert.Null(reader.ReadPacket(Encoding.UTF8.GetBytes("<rdf:RDF><broken>")));
     }
 
     [Fact]
