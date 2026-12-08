@@ -15,7 +15,6 @@
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="SkyCD.Testing" Version="[3.0.0-alpha.1]" />
         <ProjectReference Include="../../src/SkyCD.Plugin.Metadata.Xmp/SkyCD.Plugin.Metadata.Xmp.csproj" />
     </ItemGroup>
 </Project>

@@ -24,21 +24,12 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private const int ProviderPriority = 10;
 
@@ -51,28 +42,28 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
     public XmpPacketMetadata? ReadPacket(ReadOnlySpan<byte> packet) =>
         XmpMetadataReader.TryRead(packet, out var metadata) ? metadata : null;
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        var data = await SourcePrefix.ReadAsync(source, item.Length, MaxScanBytes, cancellationToken)
+        cancellationToken.ThrowIfCancellationRequested();
+        using var prefix = input.OpenFileStream(0, MaxScanBytes);
+        var data = new byte[prefix.Length];
+        var read = await prefix.ReadAtLeastAsync(data, data.Length, throwOnEndOfStream: false, cancellationToken)
             .ConfigureAwait(false);
-        progress?.Report(new MediaProgress(0.6));
+        input.Progress?.Report(new MediaProgress(0.6));
 
         var scan = new MetadataScan();
         try
         {
-            XmpPacketReader.Read(data, scan);
+            XmpPacketReader.Read(data.AsSpan(0, read), scan);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // A damaged packet must never fail the item; the catalog keeps the sidecar without values.
         }
 
-        progress?.Report(new MediaProgress(1));
-        return new MediaExtractionResult(
-            MetadataValues.Build(scan, XmpSchema.Tags, XmpSchema.Comment, XmpSchema.Rating));
+        input.Progress?.Report(new MediaProgress(1));
+        MetadataValues.Write(scan, properties, XmpSchema.Tags, XmpSchema.Comment, XmpSchema.Rating);
+        return MetadataGatheringResult.Success(SourceId);
     }
 }

@@ -11,9 +11,9 @@ namespace SkyCD.Plugin.Metadata.Xmp.Models;
 public static class XmpSchema
 {
     public const string SchemaId = "skycd.xmp.metadata";
-    public const int SchemaVersion = 1;
+    public const int SchemaVersion = 2;
 
-    public const string Tags = "Tags";
+    public const string Tags = MetadataPropertyNames.Tags;
     public const string Comment = "Comment";
     public const string Rating = "Rating";
 
@@ -25,8 +25,8 @@ public static class XmpSchema
     public static MediaMetadataSchema Schema { get; } =
         new(SchemaId, SchemaVersion,
         [
-            new MediaMetadataField(Tags, MediaMetadataType.Text, Role: MediaMetadataFieldRole.Tags),
-            new MediaMetadataField(Comment, MediaMetadataType.Text),
-            new MediaMetadataField(Rating, MediaMetadataType.Integer)
+            new MediaMetadataField(Tags),
+            new MediaMetadataField(Comment),
+            new MediaMetadataField(Rating)
         ]);
 }
