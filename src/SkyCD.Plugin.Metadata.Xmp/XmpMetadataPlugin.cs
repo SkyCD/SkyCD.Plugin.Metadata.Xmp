@@ -16,7 +16,7 @@ namespace SkyCD.Plugin.Metadata.Xmp;
 /// image or TIFF is read by the plugin that claims that container, so a sidecar is the only source claimed
 /// here.
 /// </summary>
-public sealed class XmpMetadataPlugin : IMediaMetadataCapability
+public sealed class XmpMetadataPlugin : IMediaMetadataCapability, IXmpPacketReader
 {
     private const int ProviderPriority = 10;
 
@@ -25,6 +25,9 @@ public sealed class XmpMetadataPlugin : IMediaMetadataCapability
 
     public MediaDescriptor Descriptor =>
         new(XmpSchema.Extensions, XmpSchema.ContentTypes, XmpSchema.Schema, Priority: ProviderPriority);
+
+    public XmpPacketMetadata? ReadPacket(ReadOnlySpan<byte> packet) =>
+        XmpMetadataReader.TryRead(packet, out var metadata) ? metadata : null;
 
     public async Task<MediaExtractionResult> ExtractAsync(
         MediaItem item,

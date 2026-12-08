@@ -22,8 +22,6 @@ With the .NET 10 SDK and read access to the SkyCD GitHub Packages NuGet source, 
 
 ## Use the packet reader from another plugin
 
-Reference the `SkyCD.Plugin.Metadata.Xmp` NuGet package for compilation and exclude
-its runtime assets. Declare `[assembly: RequiredPlugin("SkyCD.Plugin.Xmp")]` so
-SkyCD activates the consumer only when the installed XMP plugin is enabled. Use
-`XmpMetadataReader.TryReadPacket` in the `SkyCD.Plugin.Metadata.Xmp.Parsing`
-namespace to read an embedded packet's keywords, comment and rating.
+Implement `IRequiredPluginConsumer` with provider ID `SkyCD.Plugin.Xmp` and
+request the `IXmpPacketReader` capability from the provider's service container.
+Pass the embedded packet to `ReadPacket` to get its keywords, comment and rating.

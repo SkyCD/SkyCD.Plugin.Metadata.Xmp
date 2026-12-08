@@ -20,9 +20,9 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.36, 3.0.0-alpha.36]",
-        "resolved": "3.0.0-alpha.36",
-        "contentHash": "eM3j0X92lqPoB8WXZi8QtnJ75vSRPwb8qXxfuI2DM2YQ2lGuTUAglGCT4mmBKY/sTb78v+hL+w1XqSE6VkXHOw=="
+        "requested": "[3.0.0-alpha.38, 3.0.0-alpha.38]",
+        "resolved": "3.0.0-alpha.38",
+        "contentHash": "Pd7YtEy0wOsOHjd1c+Ax9w1djXrtPyWSryVVTKQIjk1vH+g+lUwNFZo5tKN4Q0S0+TkrYMkPBTmRjF5CxUfEww=="
       },
       "SkyCD.Testing": {
         "type": "Direct",
@@ -116,7 +116,7 @@
       "skycd.plugin.metadata.xmp": {
         "type": "Project",
         "dependencies": {
-          "SkyCD.SDK": "[3.0.0-alpha.36, 3.0.0-alpha.36]",
+          "SkyCD.SDK": "[3.0.0-alpha.38, 3.0.0-alpha.38]",
           "XmpCore": "[6.1.10.1, )"
         }
       }

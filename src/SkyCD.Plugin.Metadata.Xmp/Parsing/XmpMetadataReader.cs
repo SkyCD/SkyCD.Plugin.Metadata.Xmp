@@ -3,24 +3,16 @@ using SkyCD.Plugin.MediaMetadata.Parsing;
 using System.Collections.Generic;
 using System.Globalization;
 using XmpCore;
+using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.Xmp.Parsing;
-
-/// <summary>Portable properties read from one XMP packet.</summary>
-internal sealed record XmpMetadata(
-    IReadOnlyList<string> Keywords,
-    string? Comment,
-    int? Rating)
-{
-    public static XmpMetadata Empty { get; } = new([], null, null);
-}
 
 /// <summary>
 /// Reads the properties that file managers agree on: <c>dc:subject</c>, <c>dc:description</c>,
 /// <c>xmp:Rating</c> and their Microsoft/IPTC counterparts. Parsing is delegated to XmpCore, the XMP
 /// toolkit MetadataExtractor already uses, so hostile packets never reach a hand-written XML reader.
 /// </summary>
-public static class XmpMetadataReader
+internal static class XmpMetadataReader
 {
     private const string DcNamespace = "http://purl.org/dc/elements/1.1/";
     private const string XmpNamespace = "http://ns.adobe.com/xap/1.0/";
@@ -29,18 +21,12 @@ public static class XmpMetadataReader
     private const string MicrosoftPhotoNamespace = "http://ns.microsoft.com/photo/1.0/";
     private const string DefaultLanguage = "x-default";
 
-    /// <summary>Parses one located packet; a malformed packet yields no metadata rather than an exception.</summary>
-    public static bool TryReadPacket(ReadOnlySpan<byte> packet,
-        out (IReadOnlyList<string> Keywords, string? Comment, int? Rating) metadata)
-    {
-        var success = TryRead(packet, out var values);
-        metadata = (values.Keywords, values.Comment, values.Rating);
-        return success;
-    }
+    private static readonly XmpPacketMetadata Empty = new([], null, null);
 
-    internal static bool TryRead(ReadOnlySpan<byte> packet, out XmpMetadata metadata)
+    /// <summary>Parses one located packet; a malformed packet yields no metadata rather than an exception.</summary>
+    internal static bool TryRead(ReadOnlySpan<byte> packet, out XmpPacketMetadata metadata)
     {
-        metadata = XmpMetadata.Empty;
+        metadata = Empty;
         if (packet.IsEmpty)
         {
             return false;
@@ -60,9 +46,9 @@ public static class XmpMetadataReader
     }
 
     /// <summary>Reads the portable properties from a packet the container reader already parsed.</summary>
-    private static bool TryRead(IXmpMeta? meta, out XmpMetadata metadata)
+    private static bool TryRead(IXmpMeta? meta, out XmpPacketMetadata metadata)
     {
-        metadata = XmpMetadata.Empty;
+        metadata = Empty;
         if (meta is null)
         {
             return false;
@@ -70,7 +56,7 @@ public static class XmpMetadataReader
 
         try
         {
-            metadata = new XmpMetadata(ReadKeywords(meta), ReadComment(meta), ReadRating(meta));
+            metadata = new XmpPacketMetadata(ReadKeywords(meta), ReadComment(meta), ReadRating(meta));
             return true;
         }
         catch (XmpException)
