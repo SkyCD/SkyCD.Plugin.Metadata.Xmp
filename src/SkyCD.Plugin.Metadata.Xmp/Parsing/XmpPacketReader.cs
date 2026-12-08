@@ -1,8 +1,9 @@
 using System;
+using SkyCD.Plugin.MediaMetadata.Parsing;
 
-namespace SkyCD.Plugin.MediaMetadata.Parsing;
+namespace SkyCD.Plugin.Metadata.Xmp.Parsing;
 
-/// <summary>Locates and merges an XMP packet into the scan; used by every container reader.</summary>
+/// <summary>Locates and merges a sidecar packet into the catalog scan.</summary>
 internal static class XmpPacketReader
 {
     public static void Read(ReadOnlySpan<byte> data, MetadataScan scan)

@@ -1,9 +1,10 @@
 using System;
+using SkyCD.Plugin.MediaMetadata.Parsing;
 using System.Collections.Generic;
 using System.Globalization;
 using XmpCore;
 
-namespace SkyCD.Plugin.MediaMetadata.Parsing;
+namespace SkyCD.Plugin.Metadata.Xmp.Parsing;
 
 /// <summary>Portable properties read from one XMP packet.</summary>
 internal sealed record XmpMetadata(
@@ -19,7 +20,7 @@ internal sealed record XmpMetadata(
 /// <c>xmp:Rating</c> and their Microsoft/IPTC counterparts. Parsing is delegated to XmpCore, the XMP
 /// toolkit MetadataExtractor already uses, so hostile packets never reach a hand-written XML reader.
 /// </summary>
-internal static class XmpMetadataReader
+public static class XmpMetadataReader
 {
     private const string DcNamespace = "http://purl.org/dc/elements/1.1/";
     private const string XmpNamespace = "http://ns.adobe.com/xap/1.0/";
@@ -29,7 +30,15 @@ internal static class XmpMetadataReader
     private const string DefaultLanguage = "x-default";
 
     /// <summary>Parses one located packet; a malformed packet yields no metadata rather than an exception.</summary>
-    public static bool TryRead(ReadOnlySpan<byte> packet, out XmpMetadata metadata)
+    public static bool TryReadPacket(ReadOnlySpan<byte> packet,
+        out (IReadOnlyList<string> Keywords, string? Comment, int? Rating) metadata)
+    {
+        var success = TryRead(packet, out var values);
+        metadata = (values.Keywords, values.Comment, values.Rating);
+        return success;
+    }
+
+    internal static bool TryRead(ReadOnlySpan<byte> packet, out XmpMetadata metadata)
     {
         metadata = XmpMetadata.Empty;
         if (packet.IsEmpty)
@@ -51,7 +60,7 @@ internal static class XmpMetadataReader
     }
 
     /// <summary>Reads the portable properties from a packet the container reader already parsed.</summary>
-    public static bool TryRead(IXmpMeta? meta, out XmpMetadata metadata)
+    private static bool TryRead(IXmpMeta? meta, out XmpMetadata metadata)
     {
         metadata = XmpMetadata.Empty;
         if (meta is null)
