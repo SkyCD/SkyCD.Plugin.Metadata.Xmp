@@ -1,5 +1,4 @@
 using System;
-using SkyCD.Plugin.MediaMetadata.Parsing;
 using System.Collections.Generic;
 using System.Globalization;
 using XmpCore;
@@ -84,7 +83,7 @@ internal static class XmpMetadataReader
 
     private static void AddKeyword(List<string> keywords, string? value)
     {
-        var normalized = MetadataText.Clean(value);
+        var normalized = Clean(value);
         if (normalized.Length > 0)
         {
             keywords.Add(normalized);
@@ -94,14 +93,14 @@ internal static class XmpMetadataReader
     /// <summary>Alt text prefers the <c>x-default</c> language, matching how tools present captions.</summary>
     private static string? ReadComment(IXmpMeta meta)
     {
-        var localized = MetadataText.Clean(
+        var localized = Clean(
             meta.GetLocalizedText(DcNamespace, "description", null, DefaultLanguage)?.Value);
         if (localized.Length > 0)
         {
             return localized;
         }
 
-        var userComment = MetadataText.Clean(ReadValue(meta, ExifNamespace, "UserComment"));
+        var userComment = Clean(ReadValue(meta, ExifNamespace, "UserComment"));
         return userComment.Length > 0 ? userComment : null;
     }
 
@@ -112,7 +111,7 @@ internal static class XmpMetadataReader
 
     /// <summary>
     /// <c>xmp:Rating</c> uses a 0–5 star scale. The Microsoft namespace persists 0–99 (or -1 for rejected),
-    /// which <see cref="MetadataScan.NormalizeRating"/> converts to stars.
+    /// which the sidecar gatherer converts to stars when it publishes catalog properties.
     /// </summary>
     private static int? ReadRating(IXmpMeta meta)
     {
@@ -126,8 +125,11 @@ internal static class XmpMetadataReader
         return microsoft is >= 0 ? microsoft : null;
     }
 
+    private static string Clean(string? value) =>
+        value?.Replace("\0", string.Empty, StringComparison.Ordinal).Trim() ?? string.Empty;
+
     private static int? ParseInteger(string? value) =>
-        int.TryParse(MetadataText.Clean(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
+        int.TryParse(Clean(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
             ? parsed
             : null;
 
