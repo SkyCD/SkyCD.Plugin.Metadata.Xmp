@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Properties;
 
 namespace SkyCD.Plugin.Metadata.Xmp.Models;
 
@@ -11,11 +12,11 @@ namespace SkyCD.Plugin.Metadata.Xmp.Models;
 public static class XmpSchema
 {
     public const string SchemaId = "skycd.xmp.metadata";
-    public const int SchemaVersion = 2;
+    public const int SchemaVersion = 3;
 
-    public const string Tags = MetadataPropertyNames.Tags;
-    public const string Comment = "Comment";
-    public const string Rating = "Rating";
+    public const string Tags = KnownPropertyKeys.Tags;
+    public const string Comment = KnownPropertyKeys.Comment;
+    public const string Rating = KnownPropertyKeys.Rating;
 
     /// <summary>Standalone XMP sidecars, as written by Lightroom, Bridge, digiKam and similar tools.</summary>
     public static readonly IReadOnlyList<string> Extensions = [".xmp"];

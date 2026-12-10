@@ -3,9 +3,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.Plugin.MediaMetadata;
-using SkyCD.Plugin.MediaMetadata.Models;
-using SkyCD.Plugin.MediaMetadata.Parsing;
+using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.Plugin.Metadata.Xmp.Models;
 using SkyCD.Plugin.Metadata.Xmp.Parsing;
 
@@ -52,10 +50,10 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
             .ConfigureAwait(false);
         input.Progress?.Report(new MediaProgress(0.6));
 
-        var scan = new MetadataScan();
+        var collected = new PropertiesCollection(collecting: true);
         try
         {
-            XmpPacketReader.Read(data.AsSpan(0, read), scan);
+            XmpPacketReader.Read(data.AsSpan(0, read), collected);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -63,7 +61,13 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
         }
 
         input.Progress?.Report(new MediaProgress(1));
-        MetadataValues.Write(scan, properties, XmpSchema.Tags, XmpSchema.Comment, XmpSchema.Rating);
+        foreach (var (key, value) in collected)
+        {
+            if (value is not null)
+            {
+                properties[key] = value;
+            }
+        }
         return MetadataGatheringResult.Success(SourceId);
     }
 }
