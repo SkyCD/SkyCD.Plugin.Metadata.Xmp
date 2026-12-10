@@ -14,10 +14,6 @@ public static class XmpSchema
     public const string SchemaId = "skycd.xmp.metadata";
     public const int SchemaVersion = 3;
 
-    public const string Tags = KnownPropertyKeys.Tags;
-    public const string Comment = KnownPropertyKeys.Comment;
-    public const string Rating = KnownPropertyKeys.Rating;
-
     /// <summary>Standalone XMP sidecars, as written by Lightroom, Bridge, digiKam and similar tools.</summary>
     public static readonly IReadOnlyList<string> Extensions = [".xmp"];
 
@@ -26,8 +22,8 @@ public static class XmpSchema
     public static MediaMetadataSchema Schema { get; } =
         new(SchemaId, SchemaVersion,
         [
-            new MediaMetadataField(Tags),
-            new MediaMetadataField(Comment),
-            new MediaMetadataField(Rating)
+            new MediaMetadataField(KnownPropertyKeys.Tags),
+            new MediaMetadataField(KnownPropertyKeys.Comment),
+            new MediaMetadataField(KnownPropertyKeys.Rating)
         ]);
 }

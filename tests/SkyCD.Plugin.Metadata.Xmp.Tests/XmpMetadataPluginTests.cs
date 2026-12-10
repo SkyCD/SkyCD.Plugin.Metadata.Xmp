@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -26,9 +27,9 @@ public sealed class XmpMetadataPluginTests
 
         var values = await ExtractAsync(data);
 
-        Assert.Equal("sidecar; travel", Text(values, XmpSchema.Tags));
-        Assert.Equal("Copenhagen harbour", Text(values, XmpSchema.Comment));
-        Assert.Equal(3L, Integer(values, XmpSchema.Rating));
+        Assert.Equal("sidecar; travel", Text(values, KnownPropertyKeys.Tags));
+        Assert.Equal("Copenhagen harbour", Text(values, KnownPropertyKeys.Comment));
+        Assert.Equal(3L, Integer(values, KnownPropertyKeys.Rating));
     }
 
     [Fact]
@@ -48,7 +49,7 @@ public sealed class XmpMetadataPluginTests
 
         var values = await ExtractAsync(data);
 
-        Assert.Equal("invoice; scanned", Text(values, XmpSchema.Tags));
+        Assert.Equal("invoice; scanned", Text(values, KnownPropertyKeys.Tags));
     }
 
     [Fact]
@@ -58,7 +59,7 @@ public sealed class XmpMetadataPluginTests
 
         var values = await ExtractAsync(data);
 
-        Assert.Equal(4L, Integer(values, XmpSchema.Rating));
+        Assert.Equal(4L, Integer(values, KnownPropertyKeys.Rating));
     }
 
     [Theory]
@@ -124,7 +125,7 @@ public sealed class XmpMetadataPluginTests
         Assert.Equal(["application/rdf+xml"], descriptor.ContentTypes);
         Assert.Equal(XmpSchema.SchemaId, descriptor.Schema.Id);
         Assert.Contains(descriptor.Schema.Fields, field => field.Key == MetadataPropertyNames.Tags);
-        Assert.Contains(descriptor.Schema.Fields, field => field.Key == XmpSchema.Rating);
+        Assert.Contains(descriptor.Schema.Fields, field => field.Key == KnownPropertyKeys.Rating);
     }
 
     private static async Task<Dictionary<string, object>> ExtractAsync(byte[] data,
