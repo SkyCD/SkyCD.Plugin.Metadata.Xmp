@@ -16,11 +16,9 @@ namespace SkyCD.Plugin.Metadata.Xmp;
 /// </summary>
 public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Xmp Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -33,8 +31,14 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
     /// <summary>Sidecars are text; the packet itself is expected well inside this bound.</summary>
     private const int MaxScanBytes = 1024 * 1024;
 
-    public MediaDescriptor Descriptor =>
-        XmpSchema.Schema with { Extensions = XmpSchema.Extensions, ContentTypes = XmpSchema.ContentTypes, Priority = ProviderPriority };
+    public string OutputSchemaId => XmpSchema.SchemaId;
+    public int OutputSchemaVersion => XmpSchema.SchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => XmpSchema.SchemaPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => XmpSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => XmpSchema.ContentTypes;
+    public int FilePriority => ProviderPriority;
+    public bool IsFileOptIn => false;
 
     public XmpPacketMetadata? ReadPacket(ReadOnlySpan<byte> packet) =>
         XmpMetadataReader.TryRead(packet, out var metadata) ? metadata : null;

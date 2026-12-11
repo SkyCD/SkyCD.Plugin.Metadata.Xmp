@@ -119,13 +119,13 @@ public sealed class XmpMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsOnlySidecars()
     {
-        var descriptor = new XmpMetadataPlugin().Descriptor;
+        var descriptor = new XmpMetadataPlugin();
 
-        Assert.Equal([".xmp"], descriptor.Extensions);
-        Assert.Equal(["application/rdf+xml"], descriptor.ContentTypes);
-        Assert.Equal(XmpSchema.SchemaId, descriptor.SchemaId);
-        Assert.Contains(MetadataPropertyNames.Tags, descriptor.PropertyKeys);
-        Assert.Contains(KnownPropertyKeys.Rating, descriptor.PropertyKeys);
+        Assert.Equal([".xmp"], descriptor.FileExtensions);
+        Assert.Equal(["application/rdf+xml"], descriptor.FileContentTypes);
+        Assert.Equal(XmpSchema.SchemaId, descriptor.OutputSchemaId);
+        Assert.Contains(MetadataPropertyNames.Tags, descriptor.OutputPropertyKeys);
+        Assert.Contains(KnownPropertyKeys.Rating, descriptor.OutputPropertyKeys);
     }
 
     private static async Task<Dictionary<string, object>> ExtractAsync(byte[] data,

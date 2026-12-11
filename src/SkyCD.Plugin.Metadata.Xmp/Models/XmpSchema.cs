@@ -19,11 +19,9 @@ public static class XmpSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["application/rdf+xml"];
 
-    public static MediaDescriptor Schema { get; } =
-        new(SchemaId, SchemaVersion,
-        [
-            KnownPropertyKeys.Tags,
-            KnownPropertyKeys.Comment,
-            KnownPropertyKeys.Rating
-        ]);
+    public static readonly IReadOnlyList<string> SchemaPropertyKeys = [
+        KnownPropertyKeys.Tags,
+        KnownPropertyKeys.Comment,
+        KnownPropertyKeys.Rating
+    ];
 }
