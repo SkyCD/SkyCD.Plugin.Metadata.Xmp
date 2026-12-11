@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.Plugin.Metadata.Xmp.Models;
 
@@ -19,11 +19,4 @@ public static class XmpSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["application/rdf+xml"];
 
-    public static MediaMetadataSchema Schema { get; } =
-        new(SchemaId, SchemaVersion,
-        [
-            new MediaMetadataField(KnownPropertyKeys.Tags),
-            new MediaMetadataField(KnownPropertyKeys.Comment),
-            new MediaMetadataField(KnownPropertyKeys.Rating)
-        ]);
 }

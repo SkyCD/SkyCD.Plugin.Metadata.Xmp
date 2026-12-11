@@ -3,7 +3,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.Plugin.Metadata.Xmp.Models;
 using SkyCD.Plugin.Metadata.Xmp.Parsing;
 
@@ -17,13 +16,10 @@ namespace SkyCD.Plugin.Metadata.Xmp;
 /// </summary>
 public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => XmpSchema.SchemaId;
     public string DisplayName => "Xmp Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -34,8 +30,10 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
     /// <summary>Sidecars are text; the packet itself is expected well inside this bound.</summary>
     private const int MaxScanBytes = 1024 * 1024;
 
-    public MediaDescriptor Descriptor =>
-        new(XmpSchema.Extensions, XmpSchema.ContentTypes, XmpSchema.Schema, Priority: ProviderPriority);
+    public IReadOnlyList<string> SupportedExtensions => XmpSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => XmpSchema.ContentTypes;
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public XmpPacketMetadata? ReadPacket(ReadOnlySpan<byte> packet) =>
         XmpMetadataReader.TryRead(packet, out var metadata) ? metadata : null;
@@ -50,10 +48,9 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
             .ConfigureAwait(false);
         input.Progress?.Report(new MediaProgress(0.6));
 
-        var collected = new PropertiesCollection(collecting: true);
         try
         {
-            XmpPacketReader.Read(data.AsSpan(0, read), collected);
+            XmpPacketReader.Read(data.AsSpan(0, read), properties);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -61,13 +58,6 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
         }
 
         input.Progress?.Report(new MediaProgress(1));
-        foreach (var (key, value) in collected)
-        {
-            if (value is not null)
-            {
-                properties[key] = value;
-            }
-        }
         return MetadataGatheringResult.Success(SourceId);
     }
 }
