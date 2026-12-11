@@ -16,7 +16,7 @@ namespace SkyCD.Plugin.Metadata.Xmp;
 /// </summary>
 public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Xmp Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -34,7 +34,7 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
     private const int MaxScanBytes = 1024 * 1024;
 
     public MediaDescriptor Descriptor =>
-        new(XmpSchema.Extensions, XmpSchema.ContentTypes, XmpSchema.Schema, Priority: ProviderPriority);
+        XmpSchema.Schema with { Extensions = XmpSchema.Extensions, ContentTypes = XmpSchema.ContentTypes, Priority = ProviderPriority };
 
     public XmpPacketMetadata? ReadPacket(ReadOnlySpan<byte> packet) =>
         XmpMetadataReader.TryRead(packet, out var metadata) ? metadata : null;
