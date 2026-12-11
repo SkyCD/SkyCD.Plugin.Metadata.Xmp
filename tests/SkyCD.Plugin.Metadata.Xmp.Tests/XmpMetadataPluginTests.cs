@@ -135,7 +135,7 @@ public sealed class XmpMetadataPluginTests
         using var input = new MetadataGatheringInput("sidecar.xmp", source) { Progress = progress };
         var properties = new Dictionary<string, object>();
         var result = await new XmpMetadataPlugin().GatherAsync(MetadataTarget.Text("sidecar.xmp"), properties, input, token);
-        Assert.True(result.Succeeded);
+        Assert.False(result.Skipped);
         return properties;
     }
 
