@@ -35,10 +35,10 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
     public int OutputSchemaVersion => XmpSchema.SchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => XmpSchema.SchemaPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => XmpSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => XmpSchema.ContentTypes;
-    public int FilePriority => ProviderPriority;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => XmpSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => XmpSchema.ContentTypes;
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public XmpPacketMetadata? ReadPacket(ReadOnlySpan<byte> packet) =>
         XmpMetadataReader.TryRead(packet, out var metadata) ? metadata : null;

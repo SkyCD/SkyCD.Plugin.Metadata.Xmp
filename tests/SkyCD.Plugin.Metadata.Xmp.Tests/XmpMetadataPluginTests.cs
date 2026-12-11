@@ -121,8 +121,8 @@ public sealed class XmpMetadataPluginTests
     {
         var descriptor = new XmpMetadataPlugin();
 
-        Assert.Equal([".xmp"], descriptor.FileExtensions);
-        Assert.Equal(["application/rdf+xml"], descriptor.FileContentTypes);
+        Assert.Equal([".xmp"], descriptor.SupportedExtensions);
+        Assert.Equal(["application/rdf+xml"], descriptor.SupportedContentTypes);
         Assert.Equal(XmpSchema.SchemaId, descriptor.OutputSchemaId);
         Assert.Contains(MetadataPropertyNames.Tags, descriptor.OutputPropertyKeys);
         Assert.Contains(KnownPropertyKeys.Rating, descriptor.OutputPropertyKeys);
