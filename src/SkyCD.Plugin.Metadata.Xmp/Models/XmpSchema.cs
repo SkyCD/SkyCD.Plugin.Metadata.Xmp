@@ -19,9 +19,4 @@ public static class XmpSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["application/rdf+xml"];
 
-    public static readonly IReadOnlyList<string> SchemaPropertyKeys = [
-        KnownPropertyKeys.Tags,
-        KnownPropertyKeys.Comment,
-        KnownPropertyKeys.Rating
-    ];
 }
