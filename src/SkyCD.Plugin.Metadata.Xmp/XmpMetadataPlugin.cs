@@ -18,9 +18,8 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
 {
     public string SourceId => XmpSchema.SchemaId;
     public string DisplayName => "Xmp Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
