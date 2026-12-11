@@ -124,8 +124,8 @@ public sealed class XmpMetadataPluginTests
         Assert.Equal([".xmp"], descriptor.Extensions);
         Assert.Equal(["application/rdf+xml"], descriptor.ContentTypes);
         Assert.Equal(XmpSchema.SchemaId, descriptor.Schema.Id);
-        Assert.Contains(descriptor.Schema.Fields, field => field.Key == MetadataPropertyNames.Tags);
-        Assert.Contains(descriptor.Schema.Fields, field => field.Key == KnownPropertyKeys.Rating);
+        Assert.Contains(MetadataPropertyNames.Tags, descriptor.Schema.PropertyKeys);
+        Assert.Contains(KnownPropertyKeys.Rating, descriptor.Schema.PropertyKeys);
     }
 
     private static async Task<Dictionary<string, object>> ExtractAsync(byte[] data,

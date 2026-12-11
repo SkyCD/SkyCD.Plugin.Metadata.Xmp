@@ -22,8 +22,8 @@ public static class XmpSchema
     public static MediaMetadataSchema Schema { get; } =
         new(SchemaId, SchemaVersion,
         [
-            new MediaMetadataField(KnownPropertyKeys.Tags),
-            new MediaMetadataField(KnownPropertyKeys.Comment),
-            new MediaMetadataField(KnownPropertyKeys.Rating)
+            KnownPropertyKeys.Tags,
+            KnownPropertyKeys.Comment,
+            KnownPropertyKeys.Rating
         ]);
 }
