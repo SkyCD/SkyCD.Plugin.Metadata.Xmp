@@ -53,5 +53,3 @@ The plugin also publishes its packet reader for other plugins. Implement `IRequi
 - Development setup: install the current .NET SDK (the version this repository pins is in `global.json`). The plugin builds from the published `SkyCD.SDK` package, so no SkyCD checkout is needed. Restore requires access to the SkyCD GitHub Packages feed configured in `NuGet.Config`.
 - Build and test: `dotnet build src/SkyCD.Plugin.Metadata.Xmp/SkyCD.Plugin.Metadata.Xmp.csproj -c Release` and `dotnet test tests/SkyCD.Plugin.Metadata.Xmp.Tests/SkyCD.Plugin.Metadata.Xmp.Tests.csproj -c Release`.
 - The tests build packets in memory (`XmpFixtures`), so no sample sidecar files are needed.
-
-Licensed under [MIT](LICENSE). Bundled dependencies retain their own licenses.
