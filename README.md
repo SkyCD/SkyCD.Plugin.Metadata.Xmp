@@ -1,27 +1,57 @@
-# XMP Sidecar Metadata for SkyCD
+[![License](https://img.shields.io/github/license/SkyCD/SkyCD.Plugin.Metadata.Xmp?style=flat-square)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/SkyCD/SkyCD.Plugin.Metadata.Xmp?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Xmp/releases)
+[![Build status](https://img.shields.io/github/actions/workflow/status/SkyCD/SkyCD.Plugin.Metadata.Xmp/nuget.yml?branch=main&style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Xmp/actions/workflows/nuget.yml?branch=main)
+[![Downloads](https://img.shields.io/github/downloads/SkyCD/SkyCD.Plugin.Metadata.Xmp/total?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Xmp/releases)
+[![SkyCD v3.0+](https://img.shields.io/badge/SkyCD-v3.0%2B-blue?style=flat-square)](https://github.com/SkyCD/SkyCD/releases)
 
-Read keywords, descriptions and ratings carried by standalone XMP sidecars.
+# XMP Sidecar Metadata
 
-## Install and use
+SkyCD can show the keywords, descriptions and star ratings that photo tools store in XMP sidecar files. XMP (Extensible Metadata Platform) is [Adobe's standard](https://developer.adobe.com/xmp/docs/xmp-specifications/) for these details, and a sidecar is a small `.xmp` file written next to a photo. This plugin reads those files while SkyCD scans, so the values appear in each item's Properties (Alt+Enter) as tags, comment and stars. It only reads; it never edits the sidecar or your photos.
 
-Open **Options → Plugins → Browse** in SkyCD 3. Search for **XMP Sidecar Metadata**, install it, and restart SkyCD. Scan or rescan the media you want the plugin to inspect.
+## Installation
 
-## Supported formats
+### From the SkyCD marketplace (recommended)
 
-- [Adobe XMP sidecar (`.xmp`)](https://developer.adobe.com/xmp/docs/xmp-specifications/)
+1. Open SkyCD and go to **Options → Plugins**.
+2. Search for "XMP Sidecar Metadata" in the marketplace and choose **Install**.
+3. SkyCD activates the plugin; restart is not required.
 
-## Run the tests
+### Manual installation
 
-With the .NET 10 SDK and read access to the SkyCD GitHub Packages NuGet source, run:
+1. Download the latest `SkyCD.Plugin.Metadata.Xmp.<version>.nupkg` from the [releases page](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Xmp/releases).
+2. A `.nupkg` file is a ZIP archive: extract it and copy the files from its `lib/net10.0/` folder into a new folder under your SkyCD plugin folder (set under **Options → Plugins → Plugin folder**).
+3. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the plugin up.
 
-    dotnet test tests/SkyCD.Plugin.Metadata.Xmp.Tests/SkyCD.Plugin.Metadata.Xmp.Tests.csproj -c Release
+The plugin is also published to the SkyCD GitHub Packages NuGet feed, so a private deployment can install it from there.
 
-## License
+## What this plugin supports
 
-[MIT](LICENSE). Bundled dependencies retain their own licenses.
+No configuration is needed: the plugin joins the metadata gathering SkyCD runs when it scans a folder. It claims `.xmp` files and reads three kinds of values from each sidecar:
 
-## Use the packet reader from another plugin
+- **Keywords** become tags: the `dc:subject` list and the `pdf:Keywords` string, split on commas and semicolons, are combined into one tag list.
+- **Description** becomes the comment: the `dc:description` text, preferring the `x-default` language, with the `exif:UserComment` value as a fallback.
+- **Rating** becomes stars: `xmp:Rating` uses a 0-5 star scale, and the Microsoft Photo `Rating` (0-99) is converted to stars. A zero or rejected rating is left out.
 
-Implement `IRequiredPluginConsumer` with provider ID `SkyCD.Plugin.Xmp` and
-request the `IXmpPacketReader` capability from the provider's service container.
-Pass the embedded packet to `ReadPacket` to get its keywords, comment and rating.
+These are the sidecars written by tools such as [Adobe Lightroom Classic](https://www.adobe.com/products/photoshop-lightroom-classic.html), [Adobe Bridge](https://www.adobe.com/products/bridge.html) and [digiKam](https://www.digikam.org/).
+
+## Not supported
+
+- XMP embedded inside an image or TIFF file is not read here; the plugin that claims that container reads it. For pictures, that is Image Preview and Metadata.
+- Only the property groups listed above are read; other schemas in the packet are ignored.
+- Only the first 1 MB of a sidecar is scanned; a packet that starts beyond that point is missed.
+- A damaged packet yields no values: the sidecar stays in the catalog without tags, comment or rating, and the scan does not fail on it.
+- The plugin never writes anything back to a sidecar or to a photo.
+
+## API
+
+The plugin also publishes its packet reader for other plugins. Implement `IRequiredPluginConsumer` with provider ID `SkyCD.Plugin.Xmp`, request the `IXmpPacketReader` capability from the provider's service container in `InitializeRequiredPlugin`, and pass an embedded packet to `ReadPacket` to get its keywords, comment and rating as an `XmpPacketMetadata`. Image Preview and Metadata uses this reader for the XMP packets embedded in picture files.
+
+## Contributing
+
+- Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Xmp/issues).
+- To fix a bug or add a feature, fork the repository and open a pull request against `main`.
+- Development setup: install the current .NET SDK (the version this repository pins is in `global.json`). The plugin builds from the published `SkyCD.SDK` package, so no SkyCD checkout is needed. Restore requires access to the SkyCD GitHub Packages feed configured in `NuGet.Config`.
+- Build and test: `dotnet build src/SkyCD.Plugin.Metadata.Xmp/SkyCD.Plugin.Metadata.Xmp.csproj -c Release` and `dotnet test tests/SkyCD.Plugin.Metadata.Xmp.Tests/SkyCD.Plugin.Metadata.Xmp.Tests.csproj -c Release`.
+- The tests build packets in memory (`XmpFixtures`), so no sample sidecar files are needed.
+
+Licensed under [MIT](LICENSE). Bundled dependencies retain their own licenses.
