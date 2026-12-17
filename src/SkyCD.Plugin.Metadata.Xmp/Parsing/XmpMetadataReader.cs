@@ -7,9 +7,10 @@ using SkyCD.SDK.Capabilities.Media;
 namespace SkyCD.Plugin.Metadata.Xmp.Parsing;
 
 /// <summary>
-/// Reads the properties that file managers agree on: <c>dc:subject</c>, <c>dc:description</c>,
-/// <c>xmp:Rating</c> and their Microsoft/IPTC counterparts. Parsing is delegated to XmpCore, the XMP
-/// toolkit MetadataExtractor already uses, so hostile packets never reach a hand-written XML reader.
+/// Reads the properties file managers agree on: title, creators, description, rights, dates, creator tool,
+/// keywords and rating, including localized <c>x-default</c> text and their Microsoft/IPTC counterparts.
+/// Parsing is delegated to XmpCore, the XMP toolkit MetadataExtractor already uses, so hostile packets never
+/// reach a hand-written XML reader.
 /// </summary>
 internal static class XmpMetadataReader
 {
@@ -17,6 +18,7 @@ internal static class XmpMetadataReader
     private const string XmpNamespace = "http://ns.adobe.com/xap/1.0/";
     private const string ExifNamespace = "http://ns.adobe.com/exif/1.0/";
     private const string PdfNamespace = "http://ns.adobe.com/pdf/1.3/";
+    private const string PhotoshopNamespace = "http://ns.adobe.com/photoshop/1.0/";
     private const string MicrosoftPhotoNamespace = "http://ns.microsoft.com/photo/1.0/";
     private const string DefaultLanguage = "x-default";
 
@@ -55,13 +57,92 @@ internal static class XmpMetadataReader
 
         try
         {
-            metadata = new XmpPacketMetadata(ReadKeywords(meta), ReadComment(meta), ReadRating(meta));
+            metadata = new XmpPacketMetadata(ReadKeywords(meta), ReadComment(meta), ReadRating(meta))
+            {
+                Title = ReadText(meta, DcNamespace, "title"),
+                Creators = ReadCreators(meta),
+                Rights = ReadText(meta, DcNamespace, "rights"),
+                CapturedAt = ReadCapturedAt(meta),
+                CreatedAt = ReadCreatedAt(meta),
+                CreatorTool = NullIfEmpty(Clean(ReadValue(meta, XmpNamespace, "CreatorTool")))
+            };
             return true;
         }
         catch (XmpException)
         {
             return false;
         }
+    }
+
+    private static string? ReadText(IXmpMeta meta, string schemaNamespace, string propertyName)
+    {
+        try
+        {
+            var localized = NullIfEmpty(Clean(
+                meta.GetLocalizedText(schemaNamespace, propertyName, null, DefaultLanguage)?.Value));
+            if (localized is not null)
+            {
+                return localized;
+            }
+        }
+        catch (XmpException)
+        {
+        }
+
+        return NullIfEmpty(Clean(ReadValue(meta, schemaNamespace, propertyName)));
+    }
+
+    private static IReadOnlyList<string> ReadCreators(IXmpMeta meta)
+    {
+        var creators = new List<string>();
+        try
+        {
+            var count = meta.CountArrayItems(DcNamespace, "creator");
+            for (var index = 1; index <= count; index++)
+            {
+                AddKeyword(creators, meta.GetArrayItem(DcNamespace, "creator", index)?.Value);
+            }
+        }
+        catch (XmpException)
+        {
+        }
+
+        if (creators.Count == 0)
+        {
+            AddKeyword(creators, ReadValue(meta, DcNamespace, "creator"));
+        }
+
+        return creators;
+    }
+
+    private static DateTimeOffset? ReadCapturedAt(IXmpMeta meta) =>
+        ParseDate(ReadValue(meta, PhotoshopNamespace, "DateCreated")) ??
+        ParseDate(ReadValue(meta, XmpNamespace, "CreateDate")) ??
+        ReadFirstDate(meta, DcNamespace, "date");
+
+    private static DateTimeOffset? ReadCreatedAt(IXmpMeta meta) =>
+        ParseDate(ReadValue(meta, XmpNamespace, "CreateDate")) ??
+        ReadFirstDate(meta, DcNamespace, "date");
+
+    private static DateTimeOffset? ReadFirstDate(IXmpMeta meta, string schemaNamespace, string propertyName)
+    {
+        try
+        {
+            var count = meta.CountArrayItems(schemaNamespace, propertyName);
+            for (var index = 1; index <= count; index++)
+            {
+                var parsed = ParseDate(meta.GetArrayItem(schemaNamespace, propertyName, index)?.Value);
+                if (parsed is not null)
+                {
+                    return parsed;
+                }
+            }
+        }
+        catch (XmpException)
+        {
+        }
+
+        return ParseDate(ReadValue(meta, schemaNamespace, propertyName));
     }
 
     private static IReadOnlyList<string> ReadKeywords(IXmpMeta meta)
@@ -127,6 +208,18 @@ internal static class XmpMetadataReader
 
     private static string Clean(string? value) =>
         value?.Replace("\0", string.Empty, StringComparison.Ordinal).Trim() ?? string.Empty;
+
+    private static string? NullIfEmpty(string value) => value.Length > 0 ? value : null;
+
+    private static DateTimeOffset? ParseDate(string? value)
+    {
+        var text = Clean(value);
+        return text.Length > 0 &&
+               DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal,
+                   out var parsed)
+            ? parsed
+            : null;
+    }
 
     private static int? ParseInteger(string? value) =>
         int.TryParse(Clean(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)

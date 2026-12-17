@@ -26,25 +26,29 @@ The plugin is also published to the SkyCD GitHub Packages NuGet feed, so a priva
 
 ## What this plugin supports
 
-No configuration is needed: the plugin joins the metadata gathering SkyCD runs when it scans a folder. It claims `.xmp` files and reads three kinds of values from each sidecar:
+No configuration is needed: the plugin joins the metadata gathering SkyCD runs when it scans a folder. It claims `.xmp` files and reads these values from each sidecar:
 
 - **Keywords** become tags: the `dc:subject` list and the `pdf:Keywords` string, split on commas and semicolons, are combined into one tag list.
 - **Description** becomes the comment: the `dc:description` text, preferring the `x-default` language, with the `exif:UserComment` value as a fallback.
 - **Rating** becomes stars: `xmp:Rating` uses a 0-5 star scale, and the Microsoft Photo `Rating` (0-99) is converted to stars. A zero or rejected rating is left out.
+- **Title and rights** come from `dc:title` and `dc:rights`, preferring the `x-default` language.
+- **Creators** come from the `dc:creator` list and become the author name, joined with `; ` when several values are present.
+- **Dates** come from `photoshop:DateCreated`, `xmp:CreateDate` and `dc:date`: the first available capture date fills the captured date, and `xmp:CreateDate` (then `dc:date`) fills the creation date.
+- **Creator tool** comes from `xmp:CreatorTool` and becomes the software name.
 
 These are the sidecars written by tools such as [Adobe Lightroom Classic](https://www.adobe.com/products/photoshop-lightroom-classic.html), [Adobe Bridge](https://www.adobe.com/products/bridge.html) and [digiKam](https://www.digikam.org/).
 
 ## Not supported
 
 - XMP embedded inside an image or TIFF file is not read here; the plugin that claims that container reads it. For pictures, that is Image Preview and Metadata.
-- Only the property groups listed above are read; other schemas in the packet are ignored.
+- Only the properties listed above are read; other schemas in the packet are ignored.
 - Only the first 1 MB of a sidecar is scanned; a packet that starts beyond that point is missed.
-- A damaged packet yields no values: the sidecar stays in the catalog without tags, comment or rating, and the scan does not fail on it.
+- A damaged packet yields no values: the sidecar stays in the catalog without metadata, and the scan does not fail on it.
 - The plugin never writes anything back to a sidecar or to a photo.
 
 ## API
 
-The plugin also publishes its packet reader for other plugins. Implement `IRequiredPluginConsumer` with provider ID `SkyCD.Plugin.Xmp`, request the `IXmpPacketReader` capability from the provider's service container in `InitializeRequiredPlugin`, and pass an embedded packet to `ReadPacket` to get its keywords, comment and rating as an `XmpPacketMetadata`. Image Preview and Metadata uses this reader for the XMP packets embedded in picture files.
+The plugin also publishes its packet reader for other plugins. Implement `IRequiredPluginConsumer` with provider ID `SkyCD.Plugin.Xmp`, request the `IXmpPacketReader` capability from the provider's service container in `InitializeRequiredPlugin`, and pass an embedded packet to `ReadPacket` to get its keywords, comment, rating, title, creators, rights, dates and creator tool as an `XmpPacketMetadata`. Image Preview and Metadata uses this reader for the XMP packets embedded in picture files.
 
 ## Contributing
 
