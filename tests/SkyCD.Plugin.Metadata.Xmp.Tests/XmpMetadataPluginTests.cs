@@ -1,6 +1,7 @@
 using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -30,6 +31,39 @@ public sealed class XmpMetadataPluginTests
         Assert.Equal("sidecar; travel", Text(values, KnownPropertyKeys.Tags));
         Assert.Equal("Copenhagen harbour", Text(values, KnownPropertyKeys.Comment));
         Assert.Equal(3L, Integer(values, KnownPropertyKeys.Rating));
+    }
+
+    [Fact]
+    public async Task Sidecar_ProvidesStandardFields()
+    {
+        var data = Encoding.UTF8.GetBytes(XmpFixtures.Xmp(
+            title: "Harbour",
+            creators: ["Creator One", "Creator Two"],
+            rights: "Copyright SkyCD",
+            photoshopDateCreated: "2024-05-01T10:00:00+02:00",
+            createDate: "2024-05-06T07:08:09+02:00",
+            creatorTool: "Lightroom Classic"));
+
+        var values = await ExtractAsync(data);
+
+        Assert.Equal("Harbour", Text(values, KnownPropertyKeys.Title));
+        Assert.Equal("Creator One; Creator Two", Text(values, KnownPropertyKeys.Author));
+        Assert.Equal("Copyright SkyCD", Text(values, KnownPropertyKeys.Rights));
+        Assert.Equal(new DateTimeOffset(2024, 5, 1, 10, 0, 0, TimeSpan.FromHours(2)),
+            Assert.IsType<DateTimeOffset>(values[KnownPropertyKeys.CapturedAt]));
+        Assert.Equal("2024-05-06T07:08:09.0000000+02:00", Text(values, KnownPropertyKeys.CreationTime));
+        Assert.Equal("Lightroom Classic", Text(values, KnownPropertyKeys.Software));
+    }
+
+    [Fact]
+    public async Task Sidecar_WritesOnlyPresentFields()
+    {
+        var data = Encoding.UTF8.GetBytes(XmpFixtures.Xmp(title: "Harbour"));
+
+        var values = await ExtractAsync(data);
+
+        Assert.Equal([KnownPropertyKeys.Title], values.Keys);
+        Assert.Equal("Harbour", Text(values, KnownPropertyKeys.Title));
     }
 
     [Fact]

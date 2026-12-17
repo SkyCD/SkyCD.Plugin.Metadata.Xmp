@@ -12,7 +12,7 @@ namespace SkyCD.Plugin.Metadata.Xmp.Models;
 public static class XmpSchema
 {
     public const string SchemaId = "skycd.xmp.metadata";
-    public const int SchemaVersion = 3;
+    public const int SchemaVersion = 4;
 
     /// <summary>Standalone XMP sidecars, as written by Lightroom, Bridge, digiKam and similar tools.</summary>
     public static readonly IReadOnlyList<string> Extensions = [".xmp"];
