@@ -32,7 +32,7 @@ No configuration is needed: the plugin joins the metadata gathering SkyCD runs w
 - **Description** becomes the comment: the `dc:description` text, preferring the `x-default` language, with the `exif:UserComment` value as a fallback.
 - **Rating** becomes stars: `xmp:Rating` uses a 0-5 star scale, and the Microsoft Photo `Rating` (0-99) is converted to stars. A zero or rejected rating is left out.
 - **Title and rights** come from `dc:title` and `dc:rights`, preferring the `x-default` language.
-- **Creators** come from the `dc:creator` list and become the author name, joined with `; ` when several values are present.
+- **Creators** come from the `dc:creator` list and become the author name, joined with a semicolon and a space when several values are present.
 - **Dates** come from `photoshop:DateCreated`, `xmp:CreateDate` and `dc:date`: the first available capture date fills the captured date, and `xmp:CreateDate` (then `dc:date`) fills the creation date.
 - **Creator tool** comes from `xmp:CreatorTool` and becomes the software name.
 
