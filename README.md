@@ -48,7 +48,7 @@ These are the sidecars written by tools such as [Adobe Lightroom Classic](https:
 
 ## API
 
-The plugin also publishes its packet reader for other plugins. Implement `IRequiredPluginConsumer` with provider ID `SkyCD.Plugin.Xmp`, request the `IXmpPacketReader` capability from the provider's service container in `InitializeRequiredPlugin`, and pass an embedded packet to `ReadPacket` to get its keywords, comment, rating, title, creators, rights, dates and creator tool as an `XmpPacketMetadata`. Image Preview and Metadata uses this reader for the XMP packets embedded in picture files.
+The plugin also publishes its packet reader for other plugins. Declare `[assembly: RequiredPlugin("SkyCD.Plugin.Xmp")]`, inject `IPluginServiceContainer` into the consumer, request the plugin-owned `SkyCD.Plugin.Metadata.Xmp.Parsing.IXmpPacketReader` capability from the container, and pass an embedded packet to `ReadPacket` to get its keywords, comment, rating, title, creators, rights, dates and creator tool as an `XmpPacketMetadata`. Image Preview and Metadata uses this reader for the XMP packets embedded in picture files.
 
 ## Contributing
 
