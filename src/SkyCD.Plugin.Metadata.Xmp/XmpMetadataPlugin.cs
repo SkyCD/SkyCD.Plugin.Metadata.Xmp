@@ -23,10 +23,6 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
     public bool IsSupported(MetadataGatheringInput input) =>
         input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
     private const int ProviderPriority = 10;
 
     /// <summary>Sidecars are text; the packet itself is expected well inside this bound.</summary>
@@ -40,8 +36,8 @@ public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
     public XmpPacketMetadata? ReadPacket(ReadOnlySpan<byte> packet) =>
         XmpMetadataReader.TryRead(packet, out var metadata) ? metadata : null;
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var prefix = input.OpenFileStream(0, MaxScanBytes);
