@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using XmpCore;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.Plugin.Metadata.Xmp.Models;
 
 namespace SkyCD.Plugin.Metadata.Xmp.Parsing;
 

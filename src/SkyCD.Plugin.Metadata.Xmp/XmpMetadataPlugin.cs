@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.Xmp.Models;
 using SkyCD.Plugin.Metadata.Xmp.Parsing;
+using IXmpPacketReader = SkyCD.Plugin.Metadata.Xmp.Parsing.IXmpPacketReader;
+using XmpPacketMetadata = SkyCD.Plugin.Metadata.Xmp.Models.XmpPacketMetadata;
 
 namespace SkyCD.Plugin.Metadata.Xmp;
 

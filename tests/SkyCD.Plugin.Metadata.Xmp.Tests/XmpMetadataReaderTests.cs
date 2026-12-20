@@ -30,7 +30,7 @@ public sealed class XmpMetadataReaderTests
         var data = Encoding.UTF8.GetBytes(packet);
 
         Assert.True(XmpPacketLocator.TryLocate(data, out var located));
-        var metadata = Assert.IsType<SkyCD.SDK.Capabilities.Media.XmpPacketMetadata>(
+        var metadata = Assert.IsType<SkyCD.Plugin.Metadata.Xmp.Models.XmpPacketMetadata>(
             new XmpMetadataPlugin().ReadPacket(located));
         Assert.Equal("Sunset", metadata.Comment);
     }
@@ -50,7 +50,7 @@ public sealed class XmpMetadataReaderTests
         var data = Encoding.UTF8.GetBytes(packet);
 
         Assert.True(XmpPacketLocator.TryLocate(data, out var located));
-        var metadata = Assert.IsType<SkyCD.SDK.Capabilities.Media.XmpPacketMetadata>(
+        var metadata = Assert.IsType<SkyCD.Plugin.Metadata.Xmp.Models.XmpPacketMetadata>(
             new XmpMetadataPlugin().ReadPacket(located));
         Assert.Equal(["bare"], metadata.Keywords);
     }
@@ -65,7 +65,7 @@ public sealed class XmpMetadataReaderTests
             localizedRights: "Tous droits reserves"));
 
         Assert.True(XmpPacketLocator.TryLocate(data, out var located));
-        var metadata = Assert.IsType<SkyCD.SDK.Capabilities.Media.XmpPacketMetadata>(
+        var metadata = Assert.IsType<SkyCD.Plugin.Metadata.Xmp.Models.XmpPacketMetadata>(
             new XmpMetadataPlugin().ReadPacket(located));
         Assert.Equal("Sunset", metadata.Title);
         Assert.Equal("All rights reserved", metadata.Rights);
@@ -84,7 +84,7 @@ public sealed class XmpMetadataReaderTests
             creatorTool: "Lightroom Classic"));
 
         Assert.True(XmpPacketLocator.TryLocate(data, out var located));
-        var metadata = Assert.IsType<SkyCD.SDK.Capabilities.Media.XmpPacketMetadata>(
+        var metadata = Assert.IsType<SkyCD.Plugin.Metadata.Xmp.Models.XmpPacketMetadata>(
             new XmpMetadataPlugin().ReadPacket(located));
         Assert.Equal("Harbour", metadata.Title);
         Assert.Equal(["Creator One", "Creator Two"], metadata.Creators);
@@ -102,13 +102,13 @@ public sealed class XmpMetadataReaderTests
         var plugin = new XmpMetadataPlugin();
 
         Assert.True(XmpPacketLocator.TryLocate(xmpDate, out var xmpPacket));
-        var fromXmp = Assert.IsType<SkyCD.SDK.Capabilities.Media.XmpPacketMetadata>(
+        var fromXmp = Assert.IsType<SkyCD.Plugin.Metadata.Xmp.Models.XmpPacketMetadata>(
             plugin.ReadPacket(xmpPacket));
         Assert.Equal(new DateTimeOffset(2024, 5, 6, 7, 8, 9, TimeSpan.Zero), fromXmp.CapturedAt);
         Assert.Equal(fromXmp.CapturedAt, fromXmp.CreatedAt);
 
         Assert.True(XmpPacketLocator.TryLocate(dcDate, out var dcPacket));
-        var fromDc = Assert.IsType<SkyCD.SDK.Capabilities.Media.XmpPacketMetadata>(
+        var fromDc = Assert.IsType<SkyCD.Plugin.Metadata.Xmp.Models.XmpPacketMetadata>(
             plugin.ReadPacket(dcPacket));
         Assert.Equal(new DateTimeOffset(2024, 4, 1, 0, 0, 0, TimeSpan.Zero), fromDc.CapturedAt);
         Assert.Equal(fromDc.CapturedAt, fromDc.CreatedAt);
@@ -124,7 +124,7 @@ public sealed class XmpMetadataReaderTests
             rights: ""));
 
         Assert.True(XmpPacketLocator.TryLocate(data, out var located));
-        var metadata = Assert.IsType<SkyCD.SDK.Capabilities.Media.XmpPacketMetadata>(
+        var metadata = Assert.IsType<SkyCD.Plugin.Metadata.Xmp.Models.XmpPacketMetadata>(
             new XmpMetadataPlugin().ReadPacket(located));
         Assert.Equal(["kept"], metadata.Keywords);
         Assert.Null(metadata.Title);
