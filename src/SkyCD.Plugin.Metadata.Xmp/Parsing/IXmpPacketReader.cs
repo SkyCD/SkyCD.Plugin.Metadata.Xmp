@@ -1,5 +1,5 @@
 using System;
-using SkyCD.SDK.Capabilities;
+using SkyCD.SDK.Plugins;
 using SkyCD.Plugin.Metadata.Xmp.Models;
 
 namespace SkyCD.Plugin.Metadata.Xmp.Parsing;
