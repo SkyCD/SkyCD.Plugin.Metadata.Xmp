@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Properties;
+
+using SkyCD.SDK.Database.Catalog.Properties;
 
 namespace SkyCD.Plugin.Metadata.Xmp.Models;
 

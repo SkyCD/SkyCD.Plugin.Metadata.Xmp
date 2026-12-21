@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Xmp.Models;
 using SkyCD.Plugin.Metadata.Xmp.Parsing;
 using IXmpPacketReader = SkyCD.Plugin.Metadata.Xmp.Parsing.IXmpPacketReader;
@@ -16,7 +16,7 @@ namespace SkyCD.Plugin.Metadata.Xmp;
 /// image or TIFF is read by the plugin that claims that container, so a sidecar is the only source claimed
 /// here.
 /// </summary>
-public sealed class XmpMetadataPlugin : IMetadataGatherer, IXmpPacketReader
+public sealed class XmpMetadataPlugin : IMetadataGathererCapability, IXmpPacketReader
 {
     public string SourceId => XmpSchema.SchemaId;
     public string DisplayName => "Xmp Metadata";
